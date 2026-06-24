@@ -1,22 +1,22 @@
 {
-    "name": "<pytool-module>",
-    "displayName": "<pytool-display-name>",
-    "description": "Linting support for python files using `<pytool-module>`.",
-    "version": "2022.0.0-dev",
+    "name": "mewnala",
+    "displayName": "Mewnala",
+    "description": "Create and run Processing Python sketches with mewnala-vscode-extension.",
+    "version": "0.0.1",
     "preview": true,
     "serverInfo": {
-        "name": "<pytool-display-name>",
-        "module": "<pytool-module>"
+        "name": "Mewnala",
+        "module": "mewnala-vscode-extension"
     },
-    "publisher": "<my-publisher>",
+    "publisher": "Processing Foundation",
     "license": "MIT",
-    "homepage": "https://github.com/<my-github>/<my-extension-project>",
+    "homepage": "https://github.com/kjhollen/mewnala-vscode-extension",
     "repository": {
         "type": "git",
-        "url": "https://github.com/<my-github>/<my-extension-project>.git"
+        "url": "https://github.com/kjhollen/mewnala-vscode-extension.git"
     },
     "bugs": {
-        "url": "https://github.com/<my-github>/<my-extension-project>/issues"
+        "url": "https://github.com/kjhollen/mewnala-vscode-extension/issues"
     },
     "galleryBanner": {
         "color": "#1e415e",
@@ -24,14 +24,13 @@
     },
     "keywords": [
         "python",
-        "<pytool-module>"
+        "mewnala-vscode-extension"
     ],
     "engines": {
         "vscode": "^1.78.0"
     },
     "categories": [
         "Programming Languages",
-        "Linters",
         "Formatters"
     ],
     "extensionDependencies": [
@@ -40,7 +39,7 @@
     "capabilities": {
         "virtualWorkspaces": {
             "supported": false,
-            "description": "Virtual Workspaces are not supported with <pytool-display-name>."
+            "description": "Virtual Workspaces are not supported with Mewnala."
         }
     },
     "activationEvents": [
@@ -61,18 +60,18 @@
         "lint": "eslint src",
         "format-check": "prettier --check 'src/**/*.ts' 'build/**/*.yml' '.github/**/*.yml'",
         "test": "node ./out/test/runTest.js",
-        "vsce-package": "vsce package -o <pytool-module>.vsix"
+        "vsce-package": "vsce package -o mewnala-vscode-extension.vsix"
     },
     "contributes": {
         "configuration": {
             "properties": {
-                "<pytool-module>.cwd": {
+                "mewnala-vscode-extension.cwd": {
                     "default": "${workspaceFolder}",
-                    "description": "Sets the working directory for <pytool-module>. Supported variables: `${workspaceFolder}` (workspace root) and `${fileDirname}` (directory of the current file).",
+                    "description": "Sets the working directory for mewnala-vscode-extension. Supported variables: `${workspaceFolder}` (workspace root) and `${fileDirname}` (directory of the current file).",
                     "scope": "resource",
                     "type": "string"
                 },
-                "<pytool-module>.args": {
+                "mewnala-vscode-extension.args": {
                     "default": [],
                     "description": "Arguments passed in. Each argument is a separate item in the array.",
                     "items": {
@@ -81,30 +80,30 @@
                     "scope": "resource",
                     "type": "array"
                 },
-                "<pytool-module>.path": {
+                "mewnala-vscode-extension.path": {
                     "default": [],
-                    "description": "When set to a path to <pytool-module> binary, extension will use that. NOTE: Using this option may slowdown server response time.",
+                    "description": "When set to a path to mewnala-vscode-extension binary, extension will use that. NOTE: Using this option may slowdown server response time.",
                     "scope": "resource",
                     "items": {
                         "type": "string"
                     },
                     "type": "array"
                 },
-                "<pytool-module>.importStrategy": {
+                "mewnala-vscode-extension.importStrategy": {
                     "default": "useBundled",
-                    "description": "Defines where `<pytool-module>` is imported from. This setting may be ignored if `<pytool-module>.path` is set.",
+                    "description": "Defines where `mewnala-vscode-extension` is imported from. This setting may be ignored if `mewnala-vscode-extension.path` is set.",
                     "enum": [
                         "useBundled",
                         "fromEnvironment"
                     ],
                     "enumDescriptions": [
-                        "Always use the bundled version of `<pytool-module>`.",
-                        "Use `<pytool-module>` from environment, fallback to bundled version only if `<pytool-module>` not available in the environment."
+                        "Always use the bundled version of `mewnala-vscode-extension`.",
+                        "Use `mewnala-vscode-extension` from environment, fallback to bundled version only if `mewnala-vscode-extension` not available in the environment."
                     ],
                     "scope": "window",
                     "type": "string"
                 },
-                "<pytool-module>.interpreter": {
+                "mewnala-vscode-extension.interpreter": {
                     "default": [],
                     "description": "When set to a path to python executable, extension will use that to launch the server and any subprocess.",
                     "scope": "resource",
@@ -113,7 +112,7 @@
                     },
                     "type": "array"
                 },
-                "<pytool-module>.showNotifications": {
+                "mewnala-vscode-extension.showNotifications": {
                     "default": "off",
                     "description": "Controls when notifications are shown by this extension.",
                     "enum": [
@@ -135,9 +134,32 @@
         },
         "commands": [
             {
-                "title": "Restart Server",
-                "category": "<pytool-display-name>",
-                "command": "<pytool-module>.restart"
+                "command": "mewnala.sketch.run",
+                "title": "Run the Mewnala Sketch",
+                "icon": "media/start.svg"
+            },
+            {
+                "command": "mewnala.sketch.restart",
+                "title": "Restart the Mewnala Sketch",
+                "icon": "media/restart.svg"
+            },
+            {
+                "command": "mewnala.sketch.stop",
+                "title": "Stop the Mewnala Sketch",
+                "icon": "media/stop.svg"
+            },
+            {
+                "command": "mewnala.sketch.open",
+                "title": "Open a Mewnala Sketch"
+            },
+            {
+                "command": "mewnala.sketch.new",
+                "title": "Create a new Mewnala Sketch",
+                "icon": "$(new-file)"
+            },
+            {
+                "command": "mewnala.sketch.export",
+                "title": "Export the Mewnala Sketch"
             }
         ]
     },

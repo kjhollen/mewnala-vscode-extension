@@ -18,6 +18,8 @@ import { LS_SERVER_RESTART_DELAY } from './common/constants';
 import { getLSClientTraceLevel } from './common/utilities';
 import { createOutputChannel, onDidChangeConfiguration, registerCommand } from './common/vscodeapi';
 
+import { setupCommands } from './setupCommands';
+
 let lsClient: LanguageClient | undefined;
 let isRestarting = false;
 let restartTimer: NodeJS.Timeout | undefined;
@@ -112,6 +114,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             await runServer();
         }
     });
+
+    setupCommands(context);
 }
 
 export async function deactivate(): Promise<void> {
