@@ -1,42 +1,48 @@
-import { basename, join } from 'path';
+import { basename, join, dirname } from 'path';
 import { existsSync } from "fs";
-import { ExtensionContext, commands, Uri, window, workspace } from 'vscode';
+import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import * as vscode from 'vscode';
+import { getInterpreterFromSetting } from './common/settings';
+import { getInterpreterDetails } from './common/python';
 
+let runningSketch: ChildProcessWithoutNullStreams | undefined;
+const contextKey = 'mewnala.sketch.running';
 
-export function setupCommands(context: ExtensionContext) {
-	const openSketch = commands.registerCommand('mewnala.sketch.open', async (folder: string, isReadOnly: boolean) => {
+export function setupCommands(context: vscode.ExtensionContext) {
+	const openSketch = vscode.commands.registerCommand('mewnala.sketch.open', async (folder: string, isReadOnly: boolean) => {
 		if (!folder) {
-			window.showErrorMessage("No sketch folder provided.");
+			vscode.window.showErrorMessage("No sketch folder provided.");
 			return;
 		}
 		if (isReadOnly) {
 			const path = join(context.globalStorageUri.fsPath, `mewnala-sketch-${new Date().getTime()}`, basename(folder));
 			try {
-				await workspace.fs.copy(Uri.file(folder), Uri.file(path), { overwrite: true });
+				await vscode.workspace.fs.copy(vscode.Uri.file(folder), vscode.Uri.file(path), { overwrite: true });
 				folder = path;
 			} catch (error) {
-				window.showErrorMessage(`Could not open read-only sketch: ${error instanceof Error ? error.message : error}`);
+				vscode.window.showErrorMessage(`Could not open read-only sketch: ${error instanceof Error ? error.message : error}`);
 				console.error(error);
 				return;
 			}
 		}
 
-		const newWindow = workspace
-			.getConfiguration('mewnala')
+		const newWindow = vscode.workspace
+			.getConfiguration('python')
 			.get<boolean>('newWindow');
 		
-		if (newWindow === true) {
-			await commands.executeCommand('vscode.openFolder', Uri.file(folder), true);
-		} else {
-			workspace.updateWorkspaceFolders(
-				workspace.workspaceFolders ? workspace.workspaceFolders.length : 0,
-				null,
-				{ uri: Uri.file(folder) }
-			);
-		}
+		// if (newWindow === true) {
+			await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(folder), true);
+		// } else {
+		// 	vscode.workspace.updateWorkspaceFolders(
+		// 		vscode.workspace.workspaceFolders ? vscode.workspace.workspaceFolders.length : 0,
+		// 		null,
+		// 		{ uri: vscode.Uri.file(folder) }
+		// 	);
+		// }
+
 	});
 
-	const newSketch = commands.registerCommand('mewnala.sketch.new', async () => {
+	const newSketch = vscode.commands.registerCommand('mewnala.sketch.new', async () => {
 		const lastSketchNumberReset = context.globalState.get<number>('lastSketchNumberReset', 0);
 		const now = Date.now();
 		// Reset the sketch number if it has been more than 24 hours since the last reset
@@ -47,7 +53,7 @@ export function setupCommands(context: ExtensionContext) {
 		
 		const sketchNumber = context.globalState.get<number>('sketchNumber', 0);
 		
-		const sketchName = await window.showInputBox({
+		const sketchName = await vscode.window.showInputBox({
 			prompt: "Enter the name of the new sketch",
 			placeHolder: "Sketch name",
 			value: `sketch_${new Date().toISOString().slice(2, 10).replace(/-/g, '')}${numberToAlpha(sketchNumber)}`,
@@ -59,33 +65,33 @@ export function setupCommands(context: ExtensionContext) {
 			}
 		});
 		if (!sketchName) {
-			window.showErrorMessage("No sketch name provided.");
+			vscode.window.showErrorMessage("No sketch name provided.");
 			return;
 		}
-		const folder = await window.showOpenDialog({
+		const folder = await vscode.window.showOpenDialog({
 			canSelectFiles: false,
 			canSelectFolders: true,
 			canSelectMany: false,
 			title: "Select a folder to create a new sketch in",
-			defaultUri: workspace.workspaceFolders && workspace.workspaceFolders[0]
-				? Uri.joinPath(workspace.workspaceFolders[0].uri, '..')
+			defaultUri: vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0]
+				? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, '..')
 				: undefined,
 		});
 		if (!folder || folder.length === 0) {
 			return;
 		}
-		const sketchPath = Uri.joinPath(folder[0], sketchName);
+		const sketchPath = vscode.Uri.joinPath(folder[0], sketchName);
 		try {
       // create folder for sketch and copy over the template files
-      copyTemplate(sketchPath.path);
+      await copyTemplate(sketchPath.path);
 
       // open the sketch in a new window
-			await commands.executeCommand('mewnala.sketch.open', sketchPath.fsPath);
-			window.showInformationMessage(`New sketch created: ${sketchName}`);
+			await vscode.commands.executeCommand('mewnala.sketch.open', sketchPath.fsPath);
+			vscode.window.showInformationMessage(`New sketch created: ${sketchName}`);
 
 			context.globalState.update('sketchNumber', sketchNumber + 1);
 		} catch (error) {
-			window.showErrorMessage(`Could not create sketch: ${error instanceof Error ? error.message : error}`);
+			vscode.window.showErrorMessage(`Could not create sketch: ${error instanceof Error ? error.message : error}`);
 			console.error(error);
 		}
 		
@@ -96,6 +102,7 @@ export function setupCommands(context: ExtensionContext) {
 	context.subscriptions.push(openSketch, newSketch);
 }
 
+
 /* 
  * copies over the new project template directory to the given destination folder
  *
@@ -103,31 +110,35 @@ export function setupCommands(context: ExtensionContext) {
  */
 async function copyTemplate(dest: string) {
   const paths: string[] = [
+		".python-version",
     "pyproject.toml",
-    "sketch.py"
+    "sketch.py",
+		".vscode",
+		".vscode/tasks.json"
   ];
 
-  const baseSrc = Uri.joinPath(Uri.file(__dirname), "../template");
+  const baseSrc = vscode.Uri.joinPath(vscode.Uri.file(__dirname), "../template");
 
-  const baseDest = Uri.file(dest);
-  workspace.fs.createDirectory(baseDest);
+  const baseDest = vscode.Uri.file(dest);
+  vscode.workspace.fs.createDirectory(baseDest);
 
   // copy over all the files
   for (const p of paths) {
-    const src = Uri.joinPath(baseSrc, p);
-    const dest = Uri.joinPath(baseDest, p);
+    const src = vscode.Uri.joinPath(baseSrc, p);
+    const dest = vscode.Uri.joinPath(baseDest, p);
 
     if (existsSync(dest.path)) {
       continue;
     }
 
     try {
-      await workspace.fs.copy(src, dest, { overwrite: false });
+      await vscode.workspace.fs.copy(src, dest, { overwrite: false });
     } catch (e) {
       console.error(e);
     }
   }
 }
+
 
 // Helper function to convert a number to alphabetical (e.g., 0 = a, 1 = b, ..., 25 = z, 26 = aa, etc.)
 function numberToAlpha(n: number): string {

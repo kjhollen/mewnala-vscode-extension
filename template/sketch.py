@@ -5,3 +5,5 @@ def setup():
 
 def draw():
   background(220)
+
+run()
