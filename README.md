@@ -1,6 +1,75 @@
-# Template for VS Code python tools extensions
+# VSCode Extension for libprocessing with Python (mewnala)
 
-This is a template repository to get you started on building a VS Code extension for your favorite python tool. It could be a linter, formatter, or code analysis, or all of those together. This template will give you the basic building blocks you need to build a VS Code extension for it.
+This is a rudimentary implementation of a VSCode Extension that supports the new Python work with libprocessing (mewnala). It can be used to create new mewnala projects with a simple sketch.py file and some build infrastructure set up. The basics work, but there are some caveats and more work to do!
+
+This is built from Microsoft's template for Python Extensions for VSCode, with some implementation used from the p5.vscode Extension by Sam Lavigne and the Processing VSCode Extension by Stef Tervelde.
+
+## Goals
+
+- Easily create, edit, and run new sketches using mewnala in VSCode
+- Adhere to workflows that are familiar for Python developers using VSCode; ensure at least no interference if not full compatibility with Microsoft's Python Extension.
+
+## Requirements
+
+1. VS Code 1.64.0 or greater
+1. Python 3.10 or greater
+1. node >= 18.17.0
+1. npm >= 8.19.0 (`npm` is installed with node, check npm version, use `npm install -g npm@8.3.0` to update)
+1. Microsoft's Python extension for VS Code
+1. uv >= 0.11.25
+
+## Getting Started - Building this Extension
+
+This Extension isn't available for distribution yet, so the only way to use it is to build it yourself.
+
+### Setting up the environment and compiling the extension
+
+From a terminal in the project directory:
+
+1. `npm install` to get dependencies for this extension
+1. `uv venv` to set up your python environment
+1. `source .venv/bin/activate` to use the environment configured by uv
+1. `uv pip install nox`
+1. `nox --session setup`
+1. `npm run compile`
+
+### Running and debugging the Extension
+
+Run the `Debug Extension and Python` configuration form VS Code. That should build and debug the extension in host window.
+
+Note: if you just want to build you can run the build task in VS Code (`ctrl`+`shift`+`B`)
+
+More details:
+
+1. To find `Debug Extension and Python` option, open the View menu and select Run
+1. From the side panel, select Run and Debug -> Debug Extension and Python from the drop down next to the play button
+1. 
+1. On macOS, to override the default Python version which is very old (3.9), set the Python interpreter in the new/debug window (the one running the extension) by opening the Command palette (Cmd + Shift + P on Mac and Ctrl + Shift + P on Windows & Linux) and searching for the `Python: Select Interpreter`. Select the version that matches what you configured with venv for the project.
+1. Create a new Mewnala sketch by using by command palette and searching for `Create new Mewnala Sketch` and selecting a name/location for the sketch.
+1. IMPORTANT: The new sketch will try to run a task to `uv sync` in the background, but will ask for permission first and you should grant permission quickly, before VSCode auto-dismisses the popup.
+1. Wait for task to finish and then hit the Python Extension's run button to see your sketch.
+
+## TODO, open questions, known bugs
+
+- can we automate installation of the python extension as a dependency? what does p5.vscode do with the live server extension?
+- see if we can exclude the python extension and run our own
+- do we need the langauge server from the template, or is it unnecessary with the Python Extension involved?
+- need a way to update or run `uv sync` before a sketch is launched, right now it's too easy to accidentally not run the task that goes with a new sketch.
+- selecting Python version while testing the extension is pretty wonky on macOS
+
+## Where to find the code unique to this extension
+
+If you want to edit, or add on
+
+- `src/setupCommands.ts`: functionality for creating a sketch.
+- `template`: folder containing a new project configuration, copied when the user wants to create a new sketch.
+- `package.json`: defines key aspects of the extension, including which actions are available.
+
+### Code from the Microsoft template
+
+- `src/extension.ts`: sets up the language server, etc.
+- `src/bundled/tool`: language server code & utilities
+- `src/common`: convenience functions & utilities
 
 ## Programming Languages and Frameworks
 
@@ -10,24 +79,6 @@ For the most part you will be working on the python part of the code when using 
 
 The TypeScript part handles working with VS Code and its UI. The extension template comes with few settings pre configured that can be used by your tool. If you need to add new settings to support your tool, you will have to work with a bit of TypeScript. The extension has examples for few settings that you can follow. You can also look at extensions developed by our team for some of the popular tools as reference.
 
-## Requirements
-
-1. VS Code 1.64.0 or greater
-1. Python 3.10 or greater
-1. node >= 18.17.0
-1. npm >= 8.19.0 (`npm` is installed with node, check npm version, use `npm install -g npm@8.3.0` to update)
-1. Python extension for VS Code
-
-You should know to create and work with python virtual environments.
-
-## Getting Started
-
-1. Use this [template to create your repo](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
-1. Check-out your repo locally on your development machine.
-1. Create and activate a python virtual environment for this project in a terminal. Be sure to use the minimum version of python for your tool. This template was written to work with python 3.10 or greater.
-1. Install `nox` in the activated environment: `python -m pip install nox`.
-1. Add your favorite tool to `requirements.in`
-1. Run `nox --session setup`.
 1. **Optional** Install test dependencies `python -m pip install -r src/test/python_tests/requirements.txt`. You will have to install these to run tests from the Test Explorer.
 1. Open `package.json`, look for and update the following things:
     1. Find and replace `mewnala-vscode-extension` with module name for your tool. This will be used internally to create settings namespace, register commands, etc. Recommendation is to use lower case version of the name, no spaces, `-` are ok. For example, replacing `mewnala-vscode-extension` with `pylint` will lead to settings looking like `pylint.args`. Another example, replacing `mewnala-vscode-extension` with `black-formatter` will make settings look like `black-formatter.args`.
@@ -38,91 +89,19 @@ You should know to create and work with python virtual environments.
 
 ## Features of this Template
 
-After finishing the getting started part, this template would have added the following. Assume `mewnala-vscode-extension` was replaced with `mytool`, and `Mewnala` with`My Tool`:
-
-1. A command `My Tool: Restart Server` (command Id: `mytool.restart`).
+1. A command `Mewnala: Restart Server` (command Id: `mewnala.restart`).
 1. Following setting:
-    - `mytool.args`
-    - `mytool.path`
-    - `mytool.importStrategy`
-    - `mytool.interpreter`
-    - `mytool.showNotification`
+    - `mewnala.args`
+    - `mewnala.path`
+    - `mewnala.importStrategy`
+    - `mewnala.interpreter`
+    - `mewnala.showNotification`
 1. Following triggers for extension activation:
     - On Language `python`.
     - On File with `.py` extension found in the opened workspace.
 1. Following commands are registered:
-    - `mytool.restart`: Restarts the language server.
-1. Output Channel for logging `Output` > `My Tool`
-
-## Adding features from your tool
-
-Open `bundled/tool/lsp_server.py`, here is where you will do most of the changes. Look for `TODO` comments there for more details.
-
-Also look for `TODO` in other locations in the entire template:
-
-- `bundled/tool/lsp_runner.py` : You may need to update this in some special cases.
-- `src/test/python_tests/test_server.py` : This is where you will write tests. There are two incomplete examples provided there to get you started.
-- All the markdown files in this template have some `TODO` items, be sure to check them out as well. That includes updating the LICENSE file, even if you want to keep it MIT License.
-
-References, to other extension created by our team using the template:
-
-- Protocol reference: <https://microsoft.github.io/language-server-protocol/specifications/specification-3-16/>
-- Implementation showing how to handle Linting on file `open`, `save`, and `close`. [Pylint](https://github.com/microsoft/vscode-pylint/tree/main/bundled/tool)
-- Implementation showing how to handle Formatting. [Black Formatter](https://github.com/microsoft/vscode-black-formatter/tree/main/bundled/tool)
-- Implementation showing how to handle Code Actions. [isort](https://github.com/microsoft/vscode-isort/blob/main/bundled/tool)
-
-## Jupyter Notebook Support
-
-This template includes built-in support for linting and formatting Python cells inside Jupyter notebooks (`.ipynb` files) and the VS Code Interactive Window, following the [LSP 3.17 Notebook Document Sync specification](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#notebookDocument_synchronization).
-
-### How it works
-
-The server declares `NotebookDocumentSyncOptions` (in `lsp_server.py`) that tell the client which notebook types and cell languages to synchronize:
-
-```python
-NOTEBOOK_SYNC_OPTIONS = lsp.NotebookDocumentSyncOptions(
-    notebook_selector=[
-        lsp.NotebookDocumentFilterWithNotebook(
-            notebook="jupyter-notebook",
-            cells=[lsp.NotebookCellLanguage(language="python")],
-        ),
-        lsp.NotebookDocumentFilterWithNotebook(
-            notebook="interactive",
-            cells=[lsp.NotebookCellLanguage(language="python")],
-        ),
-    ],
-    save=True,
-)
-```
-
-Four notebook lifecycle handlers are registered:
-
-- `notebookDocument/didOpen` — diagnostics are published for every Python code cell when a notebook is opened.
-- `notebookDocument/didChange` — diagnostics are updated for cells whose text changed, new cells are linted, and removed cells have their diagnostics cleared.
-- `notebookDocument/didSave` — all Python code cells are re-linted on save.
-- `notebookDocument/didClose` — diagnostics are cleared for all cells when the notebook is closed.
-
-The `_get_document_path` helper resolves `vscode-notebook-cell:` URIs back to the parent notebook's filesystem path, so your tool receives a valid path even when processing a cell document.
-
-### Customizing notebook support
-
-- To disable notebook support entirely, remove the `notebook_document_sync=NOTEBOOK_SYNC_OPTIONS` argument from the `LanguageServer` constructor and delete the four `notebook_did_*` handlers.
-- To restrict which cell languages are supported, update the `cells` list in `NOTEBOOK_SYNC_OPTIONS`.
-- To change the linting/formatting behavior per cell, update the individual handlers.
-
-## Building and Run the extension
-
-Run the `Debug Extension and Python` configuration form VS Code. That should build and debug the extension in host window.
-
-Note: if you just want to build you can run the build task in VS Code (`ctrl`+`shift`+`B`)
-
-## Debugging
-
-To debug both TypeScript and Python code use `Debug Extension and Python` debug config. This is the recommended way. Also, when stopping, be sure to stop both the Typescript, and Python debug sessions. Otherwise, it may not reconnect to the python session.
-
-To debug only TypeScript code, use `Debug Extension` debug config.
-
-To debug a already running server or in production server, use `Python Attach`, and select the process that is running `lsp_server.py`.
+    - `mewnala.restart`: Restarts the language server.
+1. Output Channel for logging `Output` > `Mewnala`
 
 ## Logging and Logs
 
@@ -136,55 +115,3 @@ You can add new settings by adding details for the settings in `package.json` fi
 
 You can follow how `restart` command is implemented in `package.json` and `extension.ts` for how to add commands. You can also contribute commands from Python via the Language Server Protocol.
 
-## Testing
-
-See `src/test/python_tests/test_server.py` for starting point. See, other referred projects here for testing various aspects of running the tool over LSP.
-
-If you have installed the test requirements you should be able to see the tests in the test explorer.
-
-You can also run all tests using `nox --session tests` command.
-
-## Linting
-
-Run `nox --session lint` to run linting on both Python and TypeScript code. Please update the nox file if you want to use a different linter and formatter.
-
-## Packaging and Publishing
-
-TODO from Microsoft's Python extension template:
-1. Make sure to check the following markdown files:
-    - **REQUIRED** First time only: `CODE_OF_CONDUCT.md`, `LICENSE`, `SUPPORT.md`, `SECURITY.md`
-    - Every Release: `CHANGELOG.md`
-1. Build package using `nox --session build_package`.
-1. Take the generated `.vsix` file and upload it to your extension management page <https://marketplace.visualstudio.com/manage>.
-
-To do this from the command line see here <https://code.visualstudio.com/api/working-with-extensions/publishing-extension>
-
-## Upgrading Dependencies
-
-Dependabot yml is provided to make it easy to setup upgrading dependencies in this extension. Be sure to add the labels used in the dependabot to your repo.
-
-To manually upgrade your local project:
-
-1. Create a new branch
-1. Run `npm update` to update node modules.
-1. Run `nox --session setup` to upgrade python packages.
-
-## Troubleshooting
-
-### Changing path or name of `lsp_server.py` something else
-
-If you want to change the name of `lsp_server.py` to something else, you can. Be sure to update `constants.ts` and `src/test/python_tests/lsp_test_client/session.py`.
-
-Also make sure that the inserted paths in `lsp_server.py` are pointing to the right folders to pick up the dependent packages.
-
-### Module not found errors
-
-This can occurs if `bundled/libs` is empty. That is the folder where we put your tool and other dependencies. Be sure to follow the build steps need for creating and bundling the required libs.
-
-Common one is [_pygls_][pygls] module not found.
-
-# TODO: The maintainer of this repo has not yet edited this file
-
-**Repo Owner** Make sure you update this. As a repository owner you will need to update this file with specific instructions for your extension.
-
-[pygls]: https://github.com/openlawlibrary/pygls
